@@ -2,7 +2,7 @@
   "format": 1,
   "id": "deck-helper",
   "name": "Deck Helper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Jim",
   "description": "Adds a Deck Helper panel, a Suggested tab and a Best fit sort to Build your deck: the cards you own that fit the deck you are building, each with the reason, plus a short check-up of the deck's balance. It judges fit, not power.",
   "separateSave": false

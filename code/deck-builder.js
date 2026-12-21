@@ -351,22 +351,33 @@ export const newCaches = () => ({ quoted: new Map(), families: new Map() });
 // The screen
 // ---------------------------------------------------------------------------------------------------------------------
 
+// Every size is relative to the panel's own text size, which follows --dh-scale (the "Text" button), so the panel
+// can be read from a sofa on a 4K TV as well as on a phone.
 const STYLE = `
-.dh{display:flex;flex-direction:column;gap:5px;color:#e8f0f4;font-size:12px;line-height:1.35}
-.dh-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dh{display:flex;flex-direction:column;gap:.4em;color:#e8f0f4;font-size:calc(12px * var(--dh-scale,1));line-height:1.35}
+.dh-top{display:flex;gap:.7em;align-items:baseline;flex-wrap:wrap}
 .dh-count{color:#bcdff6}
-.dh-buttons{margin-left:auto;display:flex;gap:6px}
-.dh-buttons button{min-height:0;padding:2px 10px;font-size:12px}
+.dh-buttons{margin-left:auto;display:flex;gap:.5em}
+.dh-buttons button{min-height:0;padding:.15em .8em;font-size:1em}
 .dh-note{margin:0;color:#f4cf57}
-.dh h4{margin:3px 0 0;font-size:12px;color:#bcdff6;font-weight:600}
-.dh-list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
-.dh-row{display:flex;gap:8px;align-items:center}
-.dh-row button{flex:none;min-width:34px;min-height:26px;padding:0 8px;font-size:14px;font-weight:700}
+.dh h4{margin:.25em 0 0;font-size:1em;color:#bcdff6;font-weight:600}
+.dh-list{display:flex;flex-direction:column;gap:.25em;margin:0;padding:0;list-style:none}
+.dh-row{display:flex;gap:.7em;align-items:center}
+.dh-row button{flex:none;min-width:2.8em;min-height:2.1em;padding:0 .6em;font-size:1.15em;font-weight:700}
 .dh-name{font-weight:600;color:#fff}
 .dh-why{color:#c9d6dc}
-.dh-kind{color:#8fb3c2;font-size:11px}
+.dh-kind{color:#8fb3c2;font-size:.92em}
 .dh-muted{margin:0;color:#9fb4be}
 `;
+
+// Text sizes of the panel. With no choice made yet, a wide screen (a TV or monitor) starts one step larger.
+const SIZES = [['A', 1], ['A+', 1.3], ['A++', 1.65]];
+function textSize(doc) {
+  const saved = Number(remember('deck-helper-size'));
+  if (Number.isInteger(saved) && saved >= 0 && saved < SIZES.length && remember('deck-helper-size') !== null) return saved;
+  const width = doc.documentElement?.clientWidth || globalThis.innerWidth || 0;
+  return width >= 1100 ? 1 : 0;
+}
 
 function ensureStyle(doc) {
   if (doc.getElementById('deck-helper-style')) return;
@@ -465,7 +476,9 @@ function draw(root, ctx, current) {
   const open = remember('deck-helper-open') !== '0';
   const more = remember('deck-helper-more') === '1';
   const again = () => draw(root, ctx, current);
+  const size = textSize(doc);
   const box = el(doc, 'div', 'dh');
+  box.style?.setProperty?.('--dh-scale', String(SIZES[size][1]));
 
   const top = el(doc, 'div', 'dh-top');
   top.append(el(doc, 'span', 'dh-count',
@@ -479,6 +492,7 @@ function draw(root, ctx, current) {
     buttons.append(b);
   };
   if (open && !ctx.readOnly) button(more ? 'Less' : 'More', more ? 'Show the short list' : 'Show every note, more suggestions and cards you might cut', () => { remember('deck-helper-more', more ? '0' : '1'); again(); });
+  if (open) button(`Text ${SIZES[size][0]}`, 'Change the size of the Deck Helper text', () => { remember('deck-helper-size', String((size + 1) % SIZES.length)); again(); });
   button(open ? 'Hide' : `Show (${suggestions.length} suggested)`, open ? 'Fold the Deck Helper away' : 'Open the Deck Helper', () => { remember('deck-helper-open', open ? '0' : '1'); again(); });
   top.append(buttons);
   box.append(top);
