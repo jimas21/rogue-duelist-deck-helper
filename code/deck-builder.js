@@ -354,7 +354,7 @@ export const newCaches = () => ({ quoted: new Map(), families: new Map() });
 // Every size is relative to the panel's own text size, which follows --dh-scale (the "Text" button), so the panel
 // can be read from a sofa on a 4K TV as well as on a phone.
 const STYLE = `
-.dh{display:flex;flex-direction:column;gap:.4em;color:#e8f0f4;font-size:calc(12px * var(--dh-scale,1));line-height:1.35}
+.dh{display:flex;flex-direction:column;gap:.4em;color:#e8f0f4;font-size:calc(13px * var(--dh-scale,1));line-height:1.35}
 .dh-top{display:flex;gap:.7em;align-items:baseline;flex-wrap:wrap}
 .dh-count{color:#bcdff6}
 .dh-buttons{margin-left:auto;display:flex;gap:.5em}
@@ -371,7 +371,8 @@ const STYLE = `
 `;
 
 // Text sizes of the panel. With no choice made yet, a wide screen (a TV or monitor) starts one step larger.
-const SIZES = [['A', 1], ['A+', 1.3], ['A++', 1.65]];
+// On the 4K TV the game's own buttons are about 1.6 times this panel's base size, so a wide screen starts there.
+const SIZES = [['A', 1], ['A+', 1.55], ['A++', 2], ['A+++', 2.5]];
 function textSize(doc) {
   const saved = Number(remember('deck-helper-size'));
   if (Number.isInteger(saved) && saved >= 0 && saved < SIZES.length && remember('deck-helper-size') !== null) return saved;
